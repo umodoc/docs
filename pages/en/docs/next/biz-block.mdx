@@ -56,7 +56,9 @@ Business Block is well suited to bridge "document editing + business workflow".
 - **Without selection**: insert an empty `biz-block`
 - **With selection**: elevate the current selection into a `biz-block`
 - **Convert full blocks only**: if only part of a paragraph is selected, the editor still converts the whole block node instead of splitting the paragraph
+- **Default name**: when converting existing content, the business name defaults to the first 10 characters of the selected block text; an ellipsis (`…`) is appended when the text exceeds 10 characters, and the name can still be edited before insertion
 - **Header area**: the left side shows `# bizId name`, and status is shown only when `status` is provided; the right side provides refresh, rollback, and delete actions
+- **Dangerous action confirmation**: deleting a Business Block or rolling it back to a normal node requires a confirmation dialog to prevent accidental operations
 - **Focus highlight**: the node shows an outer highlight border when focused
 
 <Callout type="info" emoji="ℹ️">
@@ -239,7 +241,7 @@ Where:
 
 ## Methods
 
-For method call patterns, see [Methods](./methods).
+For method call patterns, see [Methods](../editor/methods).
 
 ### setBizBlock
 
@@ -293,6 +295,7 @@ For method call patterns, see [Methods](./methods).
 ```js
 {
   id,
+  name,
   attrs,
   content,
   sync,
@@ -304,7 +307,8 @@ For method call patterns, see [Methods](./methods).
 Where:
 
 - `id`: internal Business Block node ID
-- `attrs`: optional attribute patch, typically used for `bizId / status / meta`
+- `name`: optional business name that directly updates the node title
+- `attrs`: optional attribute patch, typically used for `name / bizId / status / meta`
 - `content`: optional content update, supports:
   - `content: { html, json, text }` returned by `getBizBlock`
   - direct `html` string
@@ -314,6 +318,31 @@ Where:
 - `silent`: optional, whether to suppress sync errors, default `true`
 
 When `content` contains `json / html / text` at the same time, `json` takes priority.
+
+Update the business name externally:
+
+```js
+await editorRef.value.updateBizBlock({
+  id: "BIZ-001",
+  name: "Updated Business Name",
+});
+```
+
+You can also update `attrs.name` together with other attributes:
+
+```js
+await editorRef.value.updateBizBlock({
+  id: "BIZ-001",
+  attrs: {
+    name: "Updated Business Name",
+    status: {
+      value: "completed",
+      label: "Completed",
+      color: "#00a870",
+    },
+  },
+});
+```
 
 **Returns**: `Promise<Boolean>`
 
@@ -339,7 +368,7 @@ When `content` contains `json / html / text` at the same time, `json` takes prio
 
 ### deleteBizBlock
 
-**Description**: Deletes a specific Business Block node and triggers `onDeleteBizBlock`.
+**Description**: Deletes a specific Business Block node and triggers `onDeleteBizBlock`. The delete button in the node header displays a confirmation dialog first, while calling this method deletes the node directly.
 
 **Parameters**:
 
@@ -349,7 +378,7 @@ When `content` contains `json / html / text` at the same time, `json` takes prio
 
 ### rollbackBizBlock
 
-**Description**: Rolls a Business Block back to a normal node, keeps its inner body content, and triggers `onDeleteBizBlock`.
+**Description**: Rolls a Business Block back to a normal node, keeps its inner body content, and triggers `onDeleteBizBlock`. The rollback button in the node header displays a confirmation dialog first, while calling this method rolls the node back directly.
 
 **Parameters**:
 

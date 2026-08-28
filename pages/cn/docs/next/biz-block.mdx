@@ -56,7 +56,9 @@ import { Callout } from "nextra/components";
 - **无选区时**：插入一个空的 `biz-block`
 - **有选区时**：把当前选区提升为 `biz-block`
 - **按完整块转换**：如果只选中了段落的一部分文本，不会截断，而是按整个块级节点转换
+- **默认名称**：转换已有内容时，业务名称默认取选中块文本的前 10 个字符；超过 10 个字符时追加 `…`，仍可在插入前修改
 - **顶部信息栏**：左侧显示 `# bizId name`，如果传入 `status` 则继续显示状态；右侧提供刷新、回退、删除入口
+- **危险操作确认**：删除业务块或回退为普通节点前会弹出二次确认，防止误操作
 - **聚焦高亮**：节点获得焦点时会显示外层高亮边框
 
 <Callout type="info" emoji="ℹ️">
@@ -292,6 +294,7 @@ const defaultOptions = {
 ```js
 {
   id,
+  name,
   attrs,
   content,
   sync,
@@ -303,7 +306,8 @@ const defaultOptions = {
 其中：
 
 - `id`：业务块内部节点 ID
-- `attrs`：可选，待回写属性，适合更新 `bizId / status / meta`
+- `name`：可选，待更新的业务名称，可直接从外部修改节点标题
+- `attrs`：可选，待回写属性，适合更新 `name / bizId / status / meta`
 - `content`：可选，待回写内容，支持：
   - `getBizBlock` 返回的 `content: { html, json, text }`
   - 直接传 `html` 字符串
@@ -313,6 +317,31 @@ const defaultOptions = {
 - `silent`：可选，手动同步失败时是否静默处理，默认 `true`
 
 当 `content` 同时包含 `json / html / text` 时，优先使用 `json`。
+
+外部更新业务名称：
+
+```js
+await editorRef.value.updateBizBlock({
+  id: "BIZ-001",
+  name: "更新后的业务名称",
+});
+```
+
+也可以通过 `attrs.name` 与其他属性一起更新：
+
+```js
+await editorRef.value.updateBizBlock({
+  id: "BIZ-001",
+  attrs: {
+    name: "更新后的业务名称",
+    status: {
+      value: "completed",
+      label: "已完成",
+      color: "#00a870",
+    },
+  },
+});
+```
 
 **返回值**：`Promise<Boolean>`
 
@@ -338,7 +367,7 @@ const defaultOptions = {
 
 ### deleteBizBlock
 
-**说明**：删除指定业务块节点，并触发 `onDeleteBizBlock`。
+**说明**：删除指定业务块节点，并触发 `onDeleteBizBlock`。节点头部的删除按钮会先弹出二次确认；通过方法调用时直接执行删除。
 
 **参数**：
 
@@ -348,7 +377,7 @@ const defaultOptions = {
 
 ### rollbackBizBlock
 
-**说明**：将业务块回退为普通节点，保留内部正文内容，并触发 `onDeleteBizBlock`。
+**说明**：将业务块回退为普通节点，保留内部正文内容，并触发 `onDeleteBizBlock`。节点头部的回退按钮会先弹出二次确认；通过方法调用时直接执行回退。
 
 **参数**：
 
