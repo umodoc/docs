@@ -4,7 +4,6 @@ export default {
   'getting-started': '快速开始',
   changelog: '更新日志',
   roadmap: '开发计划',
-  customization: '定制开发',
   options: '配置项',
   events: '事件列表',
   methods: '方法列表',

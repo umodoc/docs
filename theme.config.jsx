@@ -11,7 +11,7 @@ export default {
 			const router = useRouter();
 			if(router.locale === 'cn'){
 				return (
-					<a href="https://mobile.umodoc.com">
+					<a href="https://mobile.editor.umodoc.com">
 					  🎉🎉🎉 移动端文档编辑器 Umo Editor Mobile 现已发布，了解更多 →
 					</a>
 				)
