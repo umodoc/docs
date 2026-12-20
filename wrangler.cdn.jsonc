@@ -1,0 +1,14 @@
+{
+  "name": "editor-docs-cdn",
+  "main": "./scripts/editor-docs-cdn.mjs",
+  "compatibility_date": "2026-12-20",
+  "workers_dev": true,
+  "preview_urls": false,
+  "placement": { "region": "aws:ap-east-1" },
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    "run_worker_first": true
+  }
+}
